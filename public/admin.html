@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loginView" class="login card" hidden>
+    <h2>🔐 Admin Login</h2>
+    <p class="hint" style="margin-bottom:14px">Sirf artist ke liye</p>
+    <input id="pw" type="password" class="field" placeholder="Password">
+    <button id="loginBtn" class="btn btn-main" style="width:100%;justify-content:center">Login</button>
+    <p id="loginErr" class="hint" style="color:#b3261e"></p>
+  </div>
+
+  <div id="appView" hidden>
+    <div class="admin-bar"><div class="wrap">
+      <h1 id="barName">Admin</h1>
+      <div class="row">
+        <a class="btn btn-ghost btn-sm" style="color:#fff;border-color:#fff" href="/" target="_blank">Website dekhein</a>
+        <button id="logout" class="btn btn-sm" style="background:#fff;color:var(--maroon)">Logout</button>
+      </div>
+    </div></div>
+
+    <div class="wrap">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-t="cal">📅 Calendar</button>
+        <button class="tab" data-t="gal">🖼️ Photos</button>
+        <button class="tab" data-t="rev">💬 Comments</button>
+        <button class="tab" data-t="set">⚙️ Profile &amp; Social</button>
+      </div>
+
+      <div id="p-cal">
+        <div class="book-box" style="grid-template-columns:1fr 1fr">
+          <div id="calendar"></div>
+          <div>
+            <h3 class="slots-title" id="slotsTitle">Date chuniye 👈</h3>
+            <div id="slotList"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <h3>Aane wali bookings</h3>
+          <div id="upcoming"></div>
+        </div>
+      </div>
+
+      <div id="p-gal" hidden>
+        <div class="card">
+          <h3>Nayi photos upload karein</h3>
+          <div class="two">
+            <div><label class="lbl">Photos (ek saath 10 tak)</label><input id="gFiles" type="file" class="field" accept="image/*" multiple></div>
+            <div><label class="lbl">Category</label>
+              <input id="gCat" class="field" list="cats" placeholder="Bridal / Arabic / Party ..." value="Bridal">
+              <datalist id="cats"><option>Bridal</option><option>Arabic</option><option>Rajasthani</option><option>Party</option><option>Kids</option></datalist></div>
+          </div>
+          <label class="lbl">Caption (optional)</label>
+          <input id="gCap" class="field" placeholder="Jaise: Bridal full hand design">
+          <button id="gUp" class="btn btn-main">⬆️ Upload</button>
+        </div>
+        <div id="galAdmin" class="grid-admin"></div>
+      </div>
+
+      <div id="p-rev" hidden>
+        <div class="card">
+          <h3 id="rvTitle">Naya comment jodein</h3>
+          <div class="two">
+            <div><label class="lbl">Client ka naam</label><input id="rName" class="field"></div>
+            <div><label class="lbl">Rating</label><select id="rRate" class="field"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+          </div>
+          <label class="lbl">Comment</label>
+          <textarea id="rText" class="field" rows="3"></textarea>
+          <div class="row"><button id="rSave" class="btn btn-main">Save</button><button id="rCancel" class="btn btn-ghost" hidden>Cancel</button></div>
+        </div>
+        <div id="revAdmin"></div>
+      </div>
+
+      <div id="p-set" hidden>
+        <div class="card">
+          <h3>Profile photo</h3>
+          <div class="row"><input id="pFile" type="file" accept="image/*" class="field" style="max-width:320px"><button id="pUp" class="btn btn-main btn-sm">Upload</button></div>
+        </div>
+        <div class="card">
+          <h3>Website ki details</h3>
+          <div class="two">
+            <div><label class="lbl">Naam</label><input id="sName" class="field"></div>
+            <div><label class="lbl">WhatsApp number (country code ke saath, jaise 919876543210)</label><input id="sWa" class="field" inputmode="numeric"></div>
+          </div>
+          <label class="lbl">Tagline</label><input id="sTag" class="field">
+          <label class="lbl">About</label><textarea id="sAbout" class="field" rows="3"></textarea>
+          <div class="two">
+            <div><label class="lbl">Instagram username</label><input id="sIg" class="field" placeholder="priya.mehndi"></div>
+            <div><label class="lbl">Facebook page/username</label><input id="sFb" class="field"></div>
+          </div>
+          <label class="lbl">YouTube handle</label><input id="sYt" class="field">
+          <label class="lbl">Time slots (comma se alag karein)</label><input id="sSlots" class="field" placeholder="10:00 AM, 12:00 PM, 02:00 PM">
+          <button id="sSave" class="btn btn-main">Save karein</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+    <div id="bookModal" class="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bmTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="bmTitle">Nayi Booking</h3>
+          <p id="bmMeta" class="hint" style="margin:2px 0 0"></p>
+        </div>
+        <button type="button" id="bmClose" class="modal-x" aria-label="Close">×</button>
+      </div>
+      <form id="bookForm">
+        <label class="lbl" for="bmName">Client ka naam *</label>
+        <input id="bmName" class="field" placeholder="Jaise: Anjali Sharma" required maxlength="60">
+
+        <label class="lbl" for="bmPhone">WhatsApp / Phone number (optional)</label>
+        <input id="bmPhone" class="field" inputmode="numeric" placeholder="919876543210" maxlength="20">
+
+        <label class="lbl" for="bmNote">Note / Design detail (optional)</label>
+        <textarea id="bmNote" class="field" rows="2" placeholder="Jaise: Bridal full hand, home visit" maxlength="200"></textarea>
+
+        <div class="modal-foot">
+          <button type="button" id="bmCancel" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="submit" id="bmSave" class="btn btn-main btn-sm">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
